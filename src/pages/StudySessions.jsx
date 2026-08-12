@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
-import Timer from '../components/Timer';
-import { formatLocalDate, todayLocalISO } from '../utils/date';
+import { formatLocalDate } from '../utils/date';
 import { dedupeEventsByTitle } from '../utils/tags';
 
 export default function StudySessions() {
@@ -23,15 +22,6 @@ export default function StudySessions() {
   async function loadTags() {
     const { data } = await api.get('/events');
     setTags(dedupeEventsByTitle(data));
-  }
-
-  async function handleLogSession(minutes) {
-    await api.post('/sessions', {
-      event_id: selectedTag || null,
-      duration_minutes: minutes,
-      session_date: todayLocalISO()
-    });
-    loadSessions();
   }
 
   async function handleManualAdd(e) {
@@ -56,47 +46,55 @@ export default function StudySessions() {
     <div className="max-w-3xl mx-auto px-6 py-8">
       <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mb-6">Study Sessions</h1>
 
-      <div className="mb-4">
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Class/Work tag</label>
-        <select
-          value={selectedTag}
-          onChange={(e) => setSelectedTag(e.target.value)}
-          className="rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-        >
-          <option value="">No tag</option>
-          {tags.map((t) => (
-            <option key={t.id} value={t.id}>{t.title}</option>
-          ))}
-        </select>
-      </div>
-
-      <Timer onLogSession={handleLogSession} />
-
-      <form onSubmit={handleManualAdd} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-4 my-6 grid grid-cols-3 gap-3 items-end">
-        <div>
-          <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Minutes</label>
-          <input
-            type="number"
-            min="1"
-            value={manualForm.duration_minutes}
-            onChange={(e) => setManualForm({ ...manualForm, duration_minutes: e.target.value })}
-            className="w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
+      <form onSubmit={handleManualAdd} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-4 mb-6 space-y-3">
+        <div className="grid grid-cols-3 gap-3">
+          <div>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Minutes</label>
+            <input
+              type="number"
+              min="1"
+              required
+              value={manualForm.duration_minutes}
+              onChange={(e) => setManualForm({ ...manualForm, duration_minutes: e.target.value })}
+              className="w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Date</label>
+            <input
+              type="date"
+              required
+              value={manualForm.session_date}
+              onChange={(e) => setManualForm({ ...manualForm, session_date: e.target.value })}
+              className="w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Class/Work tag</label>
+            <select
+              value={selectedTag}
+              onChange={(e) => setSelectedTag(e.target.value)}
+              className="w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="">No tag</option>
+              {tags.map((t) => (
+                <option key={t.id} value={t.id}>{t.title}</option>
+              ))}
+            </select>
+          </div>
         </div>
-        <div>
-          <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Date</label>
-          <input
-            type="date"
-            value={manualForm.session_date}
-            onChange={(e) => setManualForm({ ...manualForm, session_date: e.target.value })}
-            className="w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-        </div>
+        <input
+          type="text"
+          placeholder="Notes (optional)"
+          value={manualForm.notes}
+          onChange={(e) => setManualForm({ ...manualForm, notes: e.target.value })}
+          className="w-full rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
         <button
           type="submit"
-          className="bg-slate-800 dark:bg-slate-700 text-white text-sm font-medium px-4 py-2 rounded-md hover:bg-slate-900 dark:hover:bg-slate-600 transition"
+          className="bg-indigo-600 text-white text-sm font-medium px-4 py-2 rounded-md hover:bg-indigo-700 transition"
         >
-          Log Manually
+          Log Session
         </button>
       </form>
 
