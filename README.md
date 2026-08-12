@@ -23,21 +23,6 @@ schedule, study session time tracking, and progress stats — with dark mode.
 - **Backend**: Node.js, Express, MySQL (via `mysql2`)
 - **Auth**: JSON Web Tokens, bcrypt
 
-## Project structure
-study-planner/
-backend/
-config/db.js MySQL connection pool
-middleware/auth.js JWT verification middleware
-routes/ auth, tasks, events, sessions, stats
-data.sql fresh-install database schema
-server.js Express app entry point
-src/
-api/axios.js configured HTTP client (attaches JWT, handles 401s)
-context/ AuthContext, ThemeContext (React Context for global state)
-components/ reusable UI pieces (Navbar, TaskCard, Timer, ColorDot, DetailModal)
-pages/ one component per route (Dashboard, Tasks, Calendar, StudySessions, Stats, Login, Register)
-utils/ date parsing helpers, tag deduplication
-
 ## Getting started
 
 ### Prerequisites
@@ -91,7 +76,7 @@ All routes except `/api/auth/*` require a `Bearer <token>` header.
 | GET/POST/DELETE | `/api/sessions` | Study session log |
 | GET | `/api/stats/summary` | Aggregated stats for charts |
 
-## Database schema
+## Database 
 
 Four tables: `users`, `events` (classes/work, recurring or one-off),
 `tasks`, `study_sessions`. Both `tasks` and `study_sessions` optionally
